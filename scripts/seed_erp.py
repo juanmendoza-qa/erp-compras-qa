@@ -16,6 +16,15 @@ PROVEEDOR = "Proveedor Demo Ltda"
 ITEMS = ["TORN-M8", "TUER-M8"]
 SALIDA = "/tmp/seed_qa.env"
 USUARIO_UI = "qa-ui@example.com"
+ROLES_UI = [
+    "System Manager",
+    "Purchase Manager",
+    "Purchase User",
+    "Stock Manager",
+    "Stock User",
+    "Accounts Manager",
+    "Accounts User",
+]
 
 
 def crear_empresa():
@@ -82,9 +91,9 @@ def crear_usuario_ui():
             "first_name": "QA UI",
             "send_welcome_email": 0,
             "enabled": 1,
-            "roles": [{"role": "System Manager"}],
         }).insert(ignore_permissions=True)
         print("Usuario de UI creado")
+    frappe.get_doc("User", USUARIO_UI).add_roles(*ROLES_UI)
     clave = secrets.token_urlsafe(18)
     update_password(USUARIO_UI, clave)
     frappe.db.commit()
