@@ -28,8 +28,11 @@ def test_pedido_en_borrador_no_se_puede_recibir(docs):
 
     try:
         r = docs.recibir(borrador, 5)
-    except requests.HTTPError:
-        return  # el ERP lo rechazó al generar la recepción
+    except requests.HTTPError as error:
+        # el ERP lo rechazó al generar la recepción: debe ser el rechazo de validación (417)
+        estado = error.response.status_code if error.response is not None else None
+        assert estado == 417, f"{estado}: {error.response.text[:300] if error.response is not None else error}"
+        return
     assert r.status_code == 417, f"{r.status_code}: {r.text[:300]}"
 
 

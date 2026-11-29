@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   api:
     runs-on: ubuntu-latest
@@ -87,6 +90,9 @@ jobs:
             fi
           done
           echo "30 de 30 respuestas con código 200"
+
+      - name: Localizar la base de datos para el cuadre con SQL
+        run: echo "ERP_DB_CONTAINER=$(docker compose -f docker/erp.yml ps -q db)" >> "$GITHUB_ENV"
 
       - name: Instalar Chromium para las pruebas de UI
         run: playwright install --with-deps chromium
