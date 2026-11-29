@@ -51,6 +51,7 @@ jobs:
         run: docker compose -f docker/erp.yml exec -T backend bench --site frontend execute frappe.utils.password.get_encryption_key > /dev/null
 
       - name: Preparar datos de prueba y llaves de API
+        id: datos
         run: |
           docker compose -f docker/erp.yml cp scripts/seed_erp.py backend:/home/frappe/frappe-bench/apps/frappe/frappe/seed_qa.py
           docker compose -f docker/erp.yml exec -T backend bench --site frontend execute frappe.seed_qa.run
@@ -87,8 +88,15 @@ jobs:
           done
           echo "30 de 30 respuestas con código 200"
 
+      - name: Instalar Chromium para las pruebas de UI
+        run: playwright install --with-deps chromium
+
       - name: Pruebas de API
         run: pytest tests/api --junitxml=reports/junit.xml
+
+      - name: Pruebas de UI
+        if: ${{ !cancelled() && steps.datos.outcome == 'success' }}
+        run: pytest tests/ui --tracing retain-on-failure --screenshot only-on-failure --junitxml=reports/junit-ui.xml
 
       - name: Registros del ERP si algo falló
         if: failure()
@@ -100,4 +108,12 @@ jobs:
         with:
           name: reporte
           path: reports/
+          if-no-files-found: ignore
+
+      - name: Publicar trazas y capturas de UI
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: trazas-ui
+          path: test-results/
           if-no-files-found: ignore

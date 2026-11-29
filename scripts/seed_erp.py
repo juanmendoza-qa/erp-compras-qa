@@ -1,9 +1,10 @@
-"""Prepara un ERPNext recién creado: empresa, proveedor, ítems y llaves de API.
+"""Prepara un ERPNext recién creado: empresa, proveedor, ítems, llaves de API y usuario de UI.
 
 El pipeline copia este archivo dentro del contenedor y lo ejecuta con:
     bench --site frontend execute frappe.seed_qa.run
 Es idempotente: si algo ya existe, no lo vuelve a crear.
 """
+import secrets
 from datetime import date
 
 import frappe
@@ -14,6 +15,7 @@ ABREVIATURA = "CQS"
 PROVEEDOR = "Proveedor Demo Ltda"
 ITEMS = ["TORN-M8", "TUER-M8"]
 SALIDA = "/tmp/seed_qa.env"
+USUARIO_UI = "qa-ui@example.com"
 
 
 def crear_empresa():
@@ -69,6 +71,28 @@ def crear_llaves():
     print("Llaves de API generadas")
 
 
+def crear_usuario_ui():
+    """Usuario con contraseña para las pruebas de UI; la contraseña es nueva en cada ejecución."""
+    from frappe.utils.password import update_password
+
+    if not frappe.db.exists("User", USUARIO_UI):
+        frappe.get_doc({
+            "doctype": "User",
+            "email": USUARIO_UI,
+            "first_name": "QA UI",
+            "send_welcome_email": 0,
+            "enabled": 1,
+            "roles": [{"role": "System Manager"}],
+        }).insert(ignore_permissions=True)
+        print("Usuario de UI creado")
+    clave = secrets.token_urlsafe(18)
+    update_password(USUARIO_UI, clave)
+    frappe.db.commit()
+    with open(SALIDA, "a") as archivo:
+        archivo.write(f"ERP_UI_USER={USUARIO_UI}\nERP_UI_PASSWORD={clave}\n")
+    print("Contraseña del usuario de UI generada")
+
+
 def run():
     frappe.set_user("Administrator")
     crear_empresa()
@@ -86,3 +110,4 @@ def run():
         })
     frappe.db.commit()
     crear_llaves()
+    crear_usuario_ui()
