@@ -23,7 +23,7 @@ class OrdenCompraPage:
     def elegir_proveedor(self, nombre: str):
         self.campo_proveedor.click()
         self.campo_proveedor.fill(nombre)
-        opcion = self.page.locator('[data-fieldname="supplier"]').get_by_role("option", name=nombre, exact=True)
+        opcion = self.page.locator('[data-fieldname="supplier"]').get_by_role("option", name=re.compile(rf"^{re.escape(nombre)}\b"))
         opcion.click()
         expect(self.campo_proveedor).to_have_value(nombre)
 
