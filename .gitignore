@@ -22,3 +22,10 @@ playwright-report/
 .idea/
 .vscode/
 reports/
+
+# Sesion de Playwright (cookies, no subir)
+.auth/
+
+# Salida del agente con Playwright MCP (capturas y logs, no subir)
+.playwright-mcp/
+po-form-sin-guardar.png
