@@ -39,7 +39,7 @@ def crear_empresa():
         "timezone": "America/Santiago",
         "full_name": "Admin QA",
         "email": "admin-qa@example.com",
-        "password": "QA-Admin-2026!",
+        "password": "QA-Admin-2026!",  # solo para este ERP descartable; el pipeline no la usa
         "company_name": EMPRESA,
         "company_abbr": ABREVIATURA,
         "company_tagline": "QA",

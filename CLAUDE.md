@@ -5,11 +5,11 @@ Pruebas automatizadas del flujo de compras de ERPNext v16 (pedido, recepción, f
 ## Cómo trabajar aquí
 
 - Responde en español. Los comandos son de PowerShell, con la ruta del repositorio o `git -C <ruta>`.
-- Nunca pegues en el chat ni escribas en archivos versionados llaves, contraseñas o valores de `.env`. Las credenciales salen de variables de entorno (`ERP_URL`, `ERP_KEY`, `ERP_SECRET`, `ERP_UI_USER`, `ERP_UI_PASSWORD`).
+- Nunca pegues en el chat ni escribas en archivos versionados llaves, contraseñas o valores de `.env`. Las únicas contraseñas fijas del repo (`docker/erp.yml` y `scripts/seed_erp.py`) son de un ERP descartable que sólo existe en el pipeline o en local. Las credenciales salen de variables de entorno (`ERP_URL`, `ERP_KEY`, `ERP_SECRET`, `ERP_UI_USER`, `ERP_UI_PASSWORD`).
 - `main` está protegido: todo cambio entra por rama y PR, con el check obligatorio `pruebas / api` en verde.
 - Commits en español con prefijo (`feat`, `fix`, `test`, `ci`, `docs`, `chore`). Agrega rutas específicas con `git add`, nunca `git add .`.
 - No menciones a empleadores en ningún archivo del repositorio: es público.
-- Ejecuta los tests antes de subir: `pytest tests/api` (30 pruebas) y `pytest tests/ui` (4 pruebas).
+- Ejecuta los tests antes de subir: `pytest tests/api` (31 pruebas, incluye el cuadre con SQL) y `pytest tests/ui` (4 pruebas).
 
 ## Estructura
 
@@ -23,12 +23,12 @@ Pruebas automatizadas del flujo de compras de ERPNext v16 (pedido, recepción, f
 ## Trampas de ERPNext y Playwright (ya nos costaron tiempo)
 
 - **Idioma y tamaño de ventana:** el login sale en el idioma del navegador y con una ventana angosta el botón Create queda dentro de Menu. Los tests fijan `locale="es-CL"` y viewport 1440x900 en `browser_context_args`.
-- **URLs:** el escritorio usa `/desk/...`; `/app/...` redirige.
+- **URLs:** el escritorio usa `/desk/...`; `/app/...` redirige. Los Page Objects navegan por `/app/...` y esperan la redirección; las aserciones de URL deben usar `/desk/`.
 - **Selectores:** los campos de cabecera no tienen nombre accesible, se ubican con `data-fieldname`. En las tablas, el propio input lleva el `data-fieldname`.
 - **Filas de tabla:** una fila es texto estático hasta que se hace clic en ella. La fila 1 de un documento nuevo ya existe en blanco: se llena, no se agrega otra.
 - **Confirmar valores:** Frappe pasa un valor al formulario cuando el campo pierde el foco. Después de `fill` en cantidad o precio, termina con `Tab`; si no, al guardar puede quedar el valor automático.
 - **Desplegables:** cada opción trae una segunda línea (por ejemplo el grupo del proveedor), y el nombre accesible incluye todo. Busca por prefijo con `re.compile(rf"^{re.escape(texto)}\b")`, no con `exact=True`.
-- **Formularios ocultos:** la SPA deja el formulario anterior oculto en el DOM, con sus propios campos. Ancla los localizadores al panel del documento (`#purchase-order-__details`, `#purchase-receipt-__details`, `#purchase-invoice-__details`) y espera que sea visible.
+- **Formularios ocultos:** la SPA deja el formulario anterior oculto en el DOM, con sus propios campos. Ancla los localizadores al panel del documento (`#purchase-receipt-__details`, `#purchase-invoice-__details`; para el pedido sería `#purchase-order-__details`) y espera que sea visible. Recepción y factura ya lo hacen; los Page Objects de orden y pedido buscan en toda la página.
 - **Formato de números y fechas:** `1.500,00` y `dd-mm-aaaa`.
 - **Stock Balance** es un reporte en segundo plano: no lo uses. Stock Ledger corre al instante y acepta filtros por URL.
 - **Documentos presentados** no se borran, se cancelan; la recepción y la factura se cancelan antes que el pedido. `Documentos.limpiar()` ya lo hace en ese orden.
