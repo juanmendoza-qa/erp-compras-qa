@@ -29,3 +29,6 @@ reports/
 # Salida del agente con Playwright MCP (capturas y logs, no subir)
 .playwright-mcp/
 po-form-sin-guardar.png
+
+# Scripts de exploracion desechables (no subir)
+sondas/

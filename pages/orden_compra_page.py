@@ -23,7 +23,7 @@ class OrdenCompraPage:
     def elegir_proveedor(self, nombre: str):
         self.campo_proveedor.click()
         self.campo_proveedor.fill(nombre)
-        opcion = self.page.locator('[data-fieldname="supplier"]').get_by_role("option", name=nombre, exact=True)
+        opcion = self.page.locator('[data-fieldname="supplier"]').get_by_role("option", name=re.compile(rf"^{re.escape(nombre)}\b"))
         opcion.click()
         expect(self.campo_proveedor).to_have_value(nombre)
 
@@ -45,8 +45,11 @@ class OrdenCompraPage:
         tabla.get_by_role("option", name=re.compile(rf"^{re.escape(codigo)}\b")).click()
         # el servidor rellena la unidad de medida al elegir el producto
         expect(tabla.locator('input[data-fieldname="uom"]')).not_to_have_value("")
+        # Tab confirma cada valor: Frappe lo pasa al formulario cuando el campo pierde el foco
         tabla.locator('input[data-fieldname="qty"]').fill(str(cantidad))
+        tabla.locator('input[data-fieldname="qty"]').press("Tab")
         tabla.locator('input[data-fieldname="rate"]').fill(str(precio))
+        tabla.locator('input[data-fieldname="rate"]').press("Tab")
 
     def guardar(self) -> str:
         """Guarda la orden y devuelve su nombre definitivo (p. ej. PUR-ORD-2026-00001)."""
