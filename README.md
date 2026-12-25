@@ -44,13 +44,24 @@ El cuadre con SQL se salta solo si falta `ERP_DB_CONTAINER`. Corre `sql/cuadre.s
 
 ## Pipeline
 
-`.github/workflows/pruebas.yml` levanta el ERP en Docker, siembra los datos, corre las pruebas de API (con el cuadre) y luego las de UI. Si algo falla en la UI, deja trazas y capturas de pantalla. Publica dos artefactos: `reporte` (JUnit) y `trazas-ui`. La rama `main` está protegida: se entra por PR con el check `pruebas / api` en verde.
+`.github/workflows/pruebas.yml` levanta el ERP en Docker, siembra los datos, corre las pruebas de API (con el cuadre) y luego las de UI. Si algo falla en la UI, deja trazas y capturas de pantalla. Publica dos artefactos: `reporte` (JUnit) y `trazas-ui`. La rama `main` está protegida: se entra por PR con los checks `api` y `sonar` en verde.
 
 ## Límites conocidos
 
 - Las pruebas de UI corren sólo en Chromium y con una ventana de 1440x900, porque Frappe cambia su pantalla según el tamaño.
 - El cuadre con SQL no ha detectado descuadres en las corridas hechas hasta ahora, y todavía no se ha provocado uno a propósito para comprobar que se detecta. Hoy muestra que el ERP es consistente en esos flujos, no que cada consulta atrape cualquier error.
 - Se prueba un solo proveedor, un solo almacén y dos ítems.
+
+## Calidad de código con SonarQube
+
+El job `sonar` corre las pruebas unitarias con cobertura y envía el análisis a SonarQube Cloud. Con `sonar.qualitygate.wait=true`, el job falla si no se cumple el quality gate por defecto (Sonar way), y es un check obligatorio para entrar a `main`. Primero lo probé en local con SonarQube Community en Docker.
+
+- **Hallazgos:** el primer análisis en Cloud marcó 3 de seguridad (dependencias sin bloquear, instalación sin `--only-binary` y llaves de prueba en `/tmp`). Los tres se corrigieron ([issue #10](https://github.com/juanmendoza-qa/erp-compras-qa/issues/10)): la calificación de seguridad pasó de D a A.
+- **Prueba del gate:** un PR con 30 líneas sin pruebas falló con 0 % de cobertura en código nuevo, cuando se exige 80 % ([PR #13](https://github.com/juanmendoza-qa/erp-compras-qa/pull/13), cerrado sin merge).
+- **Cobertura:** 27,2 % al momento de escribir esto. Mide solo las pruebas unitarias sobre `apoyo/`; las de API y UI no se cuentan, y `scripts/` está excluido del cálculo.
+- **Alcance:** se analizan `apoyo/`, `scripts/`, `.github/` y `tests/unit/`. No se analizan `pages/`, `tests/api/` ni `tests/ui/`.
+
+![Primer análisis en SonarQube local](docs/sonarqube/01-cobertura.png)
 
 ## Uso de IA
 
