@@ -20,7 +20,7 @@ jobs:
           python-version: "3.13"
 
       - name: Instalar dependencias
-        run: pip install -r requirements.txt
+        run: 'pip install --only-binary :all: --require-hashes -r requirements.lock'
 
       - name: Levantar el ERP
         run: docker compose -f docker/erp.yml up -d
@@ -123,3 +123,31 @@ jobs:
           name: trazas-ui
           path: test-results/
           if-no-files-found: ignore
+
+  sonar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependencias
+        run: 'pip install --only-binary :all: --require-hashes -r requirements.lock'
+
+      - name: Pruebas unitarias con cobertura
+        run: pytest tests/unit --cov=apoyo --cov-report=xml
+
+      - name: Analisis en SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=juanmendoza-qa
+            -Dsonar.projectKey=juanmendoza-qa_erp-compras-qa
+            -Dsonar.qualitygate.wait=true
