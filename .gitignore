@@ -32,3 +32,7 @@ po-form-sin-guardar.png
 
 # Scripts de exploracion desechables (no subir)
 sondas/
+
+coverage.xml
+.coverage
+.env
