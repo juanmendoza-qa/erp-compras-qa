@@ -58,7 +58,7 @@ jobs:
         run: |
           docker compose -f docker/erp.yml cp scripts/seed_erp.py backend:/home/frappe/frappe-bench/apps/frappe/frappe/seed_qa.py
           docker compose -f docker/erp.yml exec -T backend bench --site frontend execute frappe.seed_qa.run
-          docker compose -f docker/erp.yml exec -T backend cat /tmp/seed_qa.env > seed_qa.env
+          docker compose -f docker/erp.yml exec -T backend cat /home/frappe/seed_qa.env > seed_qa.env
           while IFS='=' read -r nombre valor; do
             echo "::add-mask::$valor"
             echo "$nombre=$valor" >> "$GITHUB_ENV"
