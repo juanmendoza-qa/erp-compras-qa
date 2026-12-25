@@ -15,7 +15,7 @@ EMPRESA = "Compras QA SpA"
 ABREVIATURA = "CQS"
 PROVEEDOR = "Proveedor Demo Ltda"
 ITEMS = ["TORN-M8", "TUER-M8"]
-SALIDA = "/tmp/seed_qa.env"
+SALIDA = os.path.expanduser("~/seed_qa.env")
 USUARIO_UI = "qa-ui@example.com"
 ROLES_UI = [
     "System Manager",
