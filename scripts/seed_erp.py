@@ -4,6 +4,7 @@ El pipeline copia este archivo dentro del contenedor y lo ejecuta con:
     bench --site frontend execute frappe.seed_qa.run
 Es idempotente: si algo ya existe, no lo vuelve a crear.
 """
+import os
 import secrets
 from datetime import date
 
@@ -75,7 +76,7 @@ def crear_llaves():
     guardado = get_decrypted_password("User", "Administrator", "api_secret", raise_exception=False)
     if guardado != secreto:
         raise RuntimeError("El secreto de la llave de API no se puede descifrar")
-    with open(SALIDA, "w") as archivo:
+    with open(SALIDA, "w", opener=lambda ruta, flags: os.open(ruta, flags, 0o600)) as archivo:
         archivo.write(f"ERP_KEY={clave}\nERP_SECRET={secreto}\n")
     print("Llaves de API generadas")
 
